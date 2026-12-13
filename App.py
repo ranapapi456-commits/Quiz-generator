@@ -5,7 +5,7 @@ from groq import Groq
 
 st.set_page_config(page_title="AI Quiz Generator", page_icon="🧠", layout="centered")
 st.title("🧠 AI Quiz Generator")
-st.caption("Powered by Groq (`llama-3.1-8b-instant`)")
+st.caption("Powered by Groq (`openai/gpt-oss-120b`)")
 
 # Read API key from environment variable or sidebar input
 env_key = os.getenv("GROQ_API_KEY", "")
@@ -15,11 +15,16 @@ with st.sidebar:
         "Groq API Key",
         value=env_key,
         type="password",
-        help="Get a free key from console.groq.com or set GROQ_API_KEY in your environment.",
+        help="Get a key from console.groq.com or set GROQ_API_KEY in your environment.",
     )
     model_name = st.selectbox(
         "Model",
-        options=["llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
+        options=[
+            "openai/gpt-oss-120b",
+            "openai/gpt-oss-20b",
+            "llama-3.1-8b-instant",
+            "llama-3.3-70b-versatile",
+        ],
         index=0,
     )
 
@@ -68,7 +73,7 @@ if st.button("Generate Quiz", type="primary"):
     elif not topic.strip():
         st.warning("Please enter a quiz topic first.")
     else:
-        with st.spinner("Generating your quiz..."):
+        with st.spinner(f"Generating your quiz with {model_name}..."):
             try:
                 client = Groq(api_key=api_key)
                 questions = generate_quiz(client, topic.strip(), num_questions, difficulty, model_name)
